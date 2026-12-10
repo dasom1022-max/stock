@@ -14,5 +14,8 @@
 - `ANALYSIS_GUIDE.md` — 회차별 분석 지시와 보고서 형식 (여기만 고치면 분석 내용이 바뀜)
 - `send_report.py` — 텔레그램 발송
 
+## 자동매매 (미니PC)
+관심종목 대상 텔레그램 승인형 자동매매는 [`TRADER.md`](TRADER.md) 참고 (`trader/`, `trade_config.json`). 기본은 모의투자.
+
 ## 필요한 Secrets
 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_IDS`(또는 `TELEGRAM_CHAT_ID`). `GEMINI_API_KEY`는 더 이상 쓰지 않습니다.

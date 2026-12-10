@@ -1,2 +1,9 @@
 __pycache__/
 *.pyc
+
+# 자동매매: 비밀값·상태파일은 절대 커밋하지 않음
+.env
+.env.*
+!.env.example
+trader_state/
+.venv/
