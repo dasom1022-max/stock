@@ -1,7 +1,10 @@
 {
   "_comment": "자동매매 규칙. 비밀값(앱키·계좌·봇토큰)은 절대 여기 넣지 말고 .env 에만 넣으세요(이 저장소는 공개 저장소입니다).",
-  "_targets": "매매 대상 — watchlist.json 관심종목 안에서만 고를 수 있습니다(종목명 또는 코드). 아래 3개는 모의투자 연결 테스트용 예시이니 원하는 종목으로 바꾸세요.",
+  "_targets": "매매 대상 — watchlist.json 관심종목 안에서만 고를 수 있습니다(종목명 또는 코드). 아래 3개는 연결 테스트용 예시이니 원하는 종목으로 바꾸세요.",
   "targets": ["삼성전자", "SK하이닉스", "현대차"],
+
+  "_dry_run": "true=관찰 모드(신호·승인 버튼은 오지만 실제 주문은 안 나감). 며칠 지켜보고 괜찮으면 false 로 바꾸세요.",
+  "dry_run": true,
 
   "_approval_mode": "manual=매수·매도 모두 텔레그램 승인 / auto_sell_only=매도(손절·익절)만 자동 / auto=전부 자동",
   "approval_mode": "manual",
@@ -15,17 +18,17 @@
   "max_slippage_pct": 1.0,
 
   "risk": {
-    "max_amount_per_order": 1000000,
-    "max_positions": 3,
-    "max_orders_per_day": 10,
-    "daily_loss_limit": 300000,
+    "max_amount_per_order": 300000,
+    "max_positions": 2,
+    "max_orders_per_day": 4,
+    "daily_loss_limit": 100000,
     "signal_cooldown_min": 30
   },
 
   "_strategy": "예시 규칙(20일선 상향 돌파 매수, 손절/익절 매도). 숫자는 테스트용 자리표시값이며 실제 규칙은 직접 정하세요.",
   "strategy": {
     "ma_days": 20,
-    "buy_amount": 1000000,
+    "buy_amount": 300000,
     "stop_loss_pct": 3.0,
     "take_profit_pct": 5.0,
     "sell_below_ma": false

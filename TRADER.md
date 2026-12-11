@@ -14,11 +14,26 @@
 
 ## 안전장치
 - 기본은 **모의투자**. 실전은 `.env`에 `KIS_MODE=live` 와 `KIS_LIVE_CONFIRM=YES_REAL_MONEY` 를 **둘 다** 적어야 켜짐
+- `trade_config.json` 의 `"dry_run": true`(기본) = **관찰 모드**: 신호·승인 버튼은 오지만 실제 주문은 나가지 않음.
+  며칠 지켜보고 신호·가격이 정상이면 `false` 로 바꾸고 재시작
 - 본인 chat id 에서 온 버튼·명령만 처리, 프로그램 시작 전 쌓인 예전 버튼은 무시
 - 같은 승인 버튼을 두 번 눌러도 주문은 한 번만
 - `/stop` 즉시 정지(대기 신호 모두 취소), `/start` 재개
 - 일일 손실 한도에 걸리면 그날 신규 매수만 중단(손절 매도는 계속 가능)
 - 관심종목에 없는 종목은 매매 대상으로 넣을 수 없음
+
+## 실전 계좌로 바로 쓰는 경우
+1. KIS Developers → API신청에서 **실전 종합계좌(위탁)** 로 앱키·시크릿 발급
+2. `.env`:
+   ```
+   KIS_MODE=live
+   KIS_LIVE_APP_KEY=...
+   KIS_LIVE_APP_SECRET=...
+   KIS_LIVE_ACCOUNT_NO=12345678-01
+   KIS_LIVE_CONFIRM=YES_REAL_MONEY
+   ```
+3. `--check` 로 점검 → 관찰 모드(`dry_run: true`)로 며칠 운영 → 이상 없으면 `dry_run: false`
+4. 처음에는 `risk` 한도를 작게(기본: 1회 30만원, 보유 2종목, 하루 4건, 일일 손실 10만원)
 
 ## 텔레그램 명령어
 `/status` 상태·잔고·오늘 손익 · `/pending` 승인 대기 목록 · `/stop` 정지 · `/start` 재개 · `/help`

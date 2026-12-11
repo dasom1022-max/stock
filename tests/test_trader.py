@@ -74,6 +74,7 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.cfg = copy.deepcopy(DEFAULT_TRADE_CONFIG)
         self.cfg["targets"] = [{"code": "005930", "name": "삼성전자"}]
+        self.cfg["dry_run"] = False
         self.broker, self.tg = FakeBroker(), FakeTG()
         # 21일 동안 100 → 마지막날 90 (20일선 아래), 오늘 현재가 110 → 상향 돌파
         self.broker.closes["005930"] = make_closes([100] * 20 + [90])
@@ -133,6 +134,18 @@ class EngineTests(Base):
         self.approve_last(eng)
         side, code, qty, _ = self.broker.orders[0]
         self.assertLessEqual(qty * 111, 1_000_000)
+
+    def test_dry_run_never_orders(self):
+        self.cfg["dry_run"] = True
+        eng = self.engine()
+        eng.tick()
+        self.approve_last(eng)
+        self.assertEqual(self.broker.orders, [])
+        self.assertIn("관찰 모드", self.tg.sent[-1][0])
+        self.assertEqual(eng.state["orders_today"], 0)
+
+    def test_dry_run_is_default(self):
+        self.assertTrue(DEFAULT_TRADE_CONFIG["dry_run"])
 
     def test_reject(self):
         eng = self.engine()

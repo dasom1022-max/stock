@@ -104,6 +104,7 @@ def load_settings() -> Settings:
 # ---------------------------------------------------------------------------
 DEFAULT_TRADE_CONFIG: dict = {
     "targets": [],
+    "dry_run": True,
     "approval_mode": "manual",
     "approval_timeout_sec": 180,
     "check_interval_sec": 60,

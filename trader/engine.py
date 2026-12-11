@@ -240,28 +240,37 @@ class Engine:
                 self.tg.send(msg)
                 return msg
             limit_price = None if self.cfg["order_type"] == "market" else fresh
-            odno = self.broker.order(sig.side, sig.code, qty, limit_price)
+            if self.cfg.get("dry_run"):
+                odno = "관찰모드-실주문없음"
+            else:
+                odno = self.broker.order(sig.side, sig.code, qty, limit_price)
         except Exception as exc:  # noqa: BLE001
             msg = f"❗ 주문 실패: {exc}"
             self.tg.send(msg)
             return msg
 
-        self.state["orders_today"] += 1
+        if not self.cfg.get("dry_run"):
+            self.state["orders_today"] += 1
         self.state["cooldown"][sig.code] = time.time()
         self._save_state()
         self._log_trade({
             "time": self.clock().strftime("%Y-%m-%d %H:%M:%S"), "mode": self.mode_label, "side": sig.side,
             "code": sig.code, "name": sig.name, "qty": qty, "price_at_order": fresh,
             "order_type": self.cfg["order_type"], "order_no": odno, "reason": sig.reason,
+            "dry_run": bool(self.cfg.get("dry_run")),
         })
         side = "매수" if sig.side == "buy" else "매도"
+        if self.cfg.get("dry_run"):
+            msg = f"🧪 [관찰 모드] {side} 주문을 보냈을 상황입니다(실제 주문 없음): {sig.name} {qty:,}주 × {fresh:,}원"
+            self.tg.send(msg)
+            return msg
         msg = f"✅ {side} 주문 접수: {sig.name} {qty:,}주 (주문가 기준 {fresh:,}원) · 주문번호 {odno}\n※ 체결 여부는 /status 로 확인"
         self.tg.send(msg)
         return msg
 
     # -------------------------------------------------------------- commands
     def status_text(self) -> str:
-        lines = [f"[{self.mode_label}] {'⛔ 정지' if self.state['stopped'] else '▶️ 실행 중'}"
+        lines = [f"[{self.mode_label}]{' 🧪관찰모드' if self.cfg.get('dry_run') else ''} {'⛔ 정지' if self.state['stopped'] else '▶️ 실행 중'}"
                  + (" · 장외시간" if not self.in_trading_hours() else "")]
         try:
             b = self.broker.get_balance()
@@ -320,7 +329,9 @@ class Engine:
         self.tg.skip_old_updates()
         targets = ", ".join(t["name"] for t in self.cfg["targets"])
         self.tg.send(
-            f"🤖 자동매매 시작 [{self.mode_label}]\n대상: {targets}\n승인 방식: {self.cfg['approval_mode']}\n" + HELP
+            f"🤖 자동매매 시작 [{self.mode_label}]"
+            + (" 🧪 관찰 모드(실제 주문 없음)" if self.cfg.get("dry_run") else " 💰 실제 주문 모드")
+            + f"\n대상: {targets}\n승인 방식: {self.cfg['approval_mode']}\n" + HELP
         )
         last_tick = 0.0
         while True:
